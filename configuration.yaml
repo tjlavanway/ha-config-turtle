@@ -1,0 +1,55 @@
+
+# Loads default set of integrations. Do not remove.
+default_config:
+
+# Load frontend themes from the themes folder
+frontend:
+  themes: !include_dir_merge_named themes
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+camera:
+  - platform: xiaomi_cloud_map_extractor
+    host: 192.168.1.125
+    token: 5a766765564a31334778426e6c61784d
+    username: tjlavanway@gmail.com
+    password: "@dm1nRobo"
+    name: Roborock Map
+    draw: ['all']
+    attributes:
+      - calibration_points
+      - charger
+      - cleaned_rooms
+      - country
+      - goto
+      - goto_path
+      - image
+      - map_name
+      - no_go_areas
+      - no_mopping_areas
+      - obstacles
+      - path
+      - room_numbers
+      - rooms
+      - vacuum_position
+      - walls
+      - zones
+    colors:
+      color_path: [0, 255, 0]
+      color_goto_path: [0, 255, 255]
+      color_map_wall_v2: [0, 0, 0]
+    scan_interval: 10
+homekit:
+  - name: Home Assistant Bridge
+    filter:
+      include_entities:
+        - light.bodes_bed_rope_light
+    entity_config:
+      light.bodes_bed_rope_light:
+        name: Bode’s Rope Light
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 172.30.33.0/24

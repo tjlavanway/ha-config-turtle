@@ -1,0 +1,450 @@
+stairway_wave_up:
+  alias: Stairway Wave Up - On
+  mode: restart
+  description: Smoothly ramp up foyer + stairway from south → center → north; then
+    apply Adaptive Lighting.
+  sequence:
+  - action: light.turn_on
+    target:
+      entity_id: light.foyer_light
+    data:
+      transition: 4
+  - delay:
+      seconds: 4
+      milliseconds: 500
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_south
+    data:
+      transition: 4
+  - delay:
+      seconds: 1
+      milliseconds: 500
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_center
+    data:
+      transition: 4
+  - delay:
+      seconds: 1
+      milliseconds: 500
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_north
+    data:
+      transition: 4
+  - delay:
+      milliseconds: 250
+  - action: adaptive_lighting.apply
+    data:
+      lights:
+      - light.foyer_light
+      - light.stairway_south
+      - light.stairway_center
+      - light.stairway_north
+kitchen_aurora_dim_group:
+  alias: Kitchen Aurora Dim Group
+  mode: restart
+  fields:
+    direction:
+      description: Rotation direction (clock_wise or counter_clock_wise)
+      required: true
+      example: clock_wise
+      selector:
+        text:
+    steps:
+      description: Number of steps from rotary
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 1
+          max: 300
+          mode: slider
+  sequence:
+  - variables:
+      current_brightness: '{{ state_attr(''light.fridge_light'', ''brightness'') |
+        int(128) }}'
+      delta: '{{ max((steps | int(1)) // 3, 1) }}'
+      new_brightness: '{% set new = current_brightness + (delta if direction == ''clock_wise''
+        else -delta) %} {% if new > 255 %} 255 {% elif new < 1 %} 1 {% else %} {{
+        new }}{% endif %}
+
+        '
+  - target:
+      entity_id: light.kitchen_lights
+    data:
+      brightness: '{{ new_brightness }}'
+    action: light.turn_on
+stairway_wave_up_off:
+  alias: Stairway Wave Up - Off
+  mode: restart
+  description: Smoothly ramp down stairway lights from foyer (south) → center → north
+    after turning foyer off.
+  sequence:
+  - action: light.turn_off
+    target:
+      entity_id: light.foyer_light
+    data:
+      transition: 4
+  - delay:
+      seconds: 4
+      milliseconds: 500
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_south
+    data:
+      transition: 4
+  - delay:
+      seconds: 1
+      milliseconds: 500
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_center
+    data:
+      transition: 4
+  - delay:
+      seconds: 1
+      milliseconds: 500
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_north
+    data:
+      transition: 4
+hallway_aurora_wave_up:
+  alias: Hallway Aurora Wave Up
+  mode: single
+  sequence:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: light.hallway_west
+      state: 'off'
+    - condition: state
+      entity_id: light.hallway_center
+      state: 'off'
+    - condition: state
+      entity_id: light.hallway_east_3
+      state: 'off'
+    - condition: state
+      entity_id: light.stairway_landing_light
+      state: 'off'
+    - condition: state
+      entity_id: light.hallway_guest_light_4
+      state: 'off'
+  - data:
+      entity_id: light.hallway_west
+      brightness_pct: 1
+      transition: 0.5
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - data:
+      entity_id: light.hallway_west
+      transition: 4
+    action: light.turn_on
+  - data:
+      entity_id: light.hallway_center
+      brightness_pct: 1
+      transition: 0.5
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - data:
+      entity_id: light.hallway_center
+      transition: 4
+    action: light.turn_on
+  - data:
+      entity_id: light.hallway_east_3
+      brightness_pct: 1
+      transition: 0.5
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - data:
+      entity_id: light.hallway_east_3
+      transition: 4
+    action: light.turn_on
+  - data:
+      entity_id: light.stairway_landing_light
+      brightness_pct: 1
+      transition: 0.5
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - data:
+      entity_id: light.stairway_landing_light
+      transition: 4
+    action: light.turn_on
+  - data:
+      entity_id: light.hallway_guest_light_4
+      brightness_pct: 1
+      transition: 0.5
+    action: light.turn_on
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - data:
+      entity_id: light.hallway_guest_light_4
+      transition: 4
+    action: light.turn_on
+hallway_aurora_wave_down:
+  alias: Hallway Aurora Wave Down
+  mode: single
+  sequence:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: light.hallway_west
+      state: 'on'
+    - condition: state
+      entity_id: light.hallway_center
+      state: 'on'
+    - condition: state
+      entity_id: light.hallway_east_3
+      state: 'on'
+    - condition: state
+      entity_id: light.stairway_landing_light
+      state: 'on'
+    - condition: state
+      entity_id: light.hallway_guest_light_4
+      state: 'on'
+  - target:
+      entity_id: light.hallway_guest_light_4
+    data:
+      transition: 3
+    action: light.turn_off
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - target:
+      entity_id: light.stairway_landing_light
+    data:
+      transition: 3
+    action: light.turn_off
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - target:
+      entity_id: light.hallway_east_3
+    data:
+      transition: 3
+    action: light.turn_off
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - target:
+      entity_id: light.hallway_center
+    data:
+      transition: 3
+    action: light.turn_off
+  - delay:
+      hours: 0
+      minutes: 0
+      seconds: 0
+      milliseconds: 500
+  - target:
+      entity_id: light.hallway_west
+    data:
+      transition: 3
+    action: light.turn_off
+hallway_aurora_dim_group:
+  alias: Hallway Aurora Dim Group
+  mode: restart
+  fields:
+    direction:
+      description: Rotation direction (clock_wise or counter_clock_wise)
+      required: true
+      example: clock_wise
+      selector:
+        text:
+    steps:
+      description: Number of steps from rotary
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 1
+          max: 300
+          mode: slider
+  sequence:
+  - variables:
+      current_brightness: '{{ state_attr(''light.hallway_west'', ''brightness'') |
+        int(128) }}'
+      delta: '{{ max((steps | int(1)) // 3, 1) }}'
+      new_brightness: '{% set new = current_brightness + (delta if direction == ''clock_wise''
+        else -delta) %} {% if new > 255 %} 255 {% elif new < 1 %} 1 {% else %} {{
+        new }}{% endif %}
+
+        '
+  - target:
+      entity_id:
+      - light.hallway_west
+      - light.hallway_center
+      - light.hallway_east_3
+      - light.stairway_landing_light
+      - light.hallway_guest_light_4
+    data:
+      brightness: '{{ new_brightness }}'
+    action: light.turn_on
+  description: ''
+stairway_wave_down_2:
+  alias: Stairway Wave Down
+  description: Faster ramp down from north→center→south, then turn off foyer if it's
+    on.
+  mode: queued
+  sequence:
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_north
+    data:
+      transition: 2.5
+  - delay:
+      seconds: 1
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_center
+    data:
+      transition: 2.5
+  - delay:
+      seconds: 1
+  - action: light.turn_off
+    target:
+      entity_id: light.stairway_south
+    data:
+      transition: 2.5
+  - delay:
+      seconds: 1
+  - condition: state
+    entity_id: light.foyer_light
+    state: 'on'
+  - action: light.turn_off
+    target:
+      entity_id: light.foyer_light
+    data:
+      transition: 4
+stairway_wave_down_on_2:
+  alias: Stairway Wave Down On
+  description: Quickly ramp up stairway north→center→south, then (if off) turn foyer
+    on and apply Adaptive Lighting to all.
+  mode: queued
+  sequence:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.stairway_aurora_busy
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_north
+    data:
+      transition: 0.5
+  - delay:
+      seconds: 1
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_center
+    data:
+      transition: 0.5
+  - delay:
+      seconds: 1
+  - action: light.turn_on
+    target:
+      entity_id: light.stairway_south
+    data:
+      transition: 0.5
+  - delay:
+      seconds: 1
+  - condition: state
+    entity_id: light.foyer_light
+    state: 'off'
+  - action: light.turn_on
+    target:
+      entity_id: light.foyer_light
+    data:
+      transition: 4
+  - delay:
+      milliseconds: 250
+  - action: adaptive_lighting.apply
+    data:
+      lights:
+      - light.foyer_light
+      - light.stairway_north
+      - light.stairway_center
+      - light.stairway_south
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.stairway_aurora_busy
+stairway_aurora_dim_group:
+  alias: Stairway Aurora Dim Group
+  description: Adjusts stairway and foyer lights based on Aurora rotary.
+  mode: restart
+  fields:
+    direction:
+      description: Rotation direction (clock_wise or counter_clock_wise)
+      required: true
+      example: clock_wise
+      selector:
+        text:
+    steps:
+      description: Number of steps from rotary
+      required: true
+      example: 5
+      selector:
+        number:
+          min: 1
+          max: 300
+          mode: slider
+  sequence:
+  - variables:
+      current_brightness: '{{ state_attr(''light.stairway_north'', ''brightness'')
+        | int(128) }}'
+      delta: '{{ max((steps | int(1)) // 3, 1) }}'
+      new_brightness: '{% set new = current_brightness + (delta if direction == ''clock_wise''
+        else -delta) %} {% if new > 255 %} 255 {% elif new < 1 %} 1 {% else %} {{
+        new }}{% endif %}
+
+        '
+  - target:
+      entity_id:
+      - light.stairway_north
+      - light.stairway_center
+      - light.stairway_south
+      - light.foyer_light
+    data:
+      brightness: '{{ new_brightness }}'
+    action: light.turn_on
+reset_color_temp_to_adaptive_lighting:
+  alias: Reset Color Temp to Adaptive Lighting
+  sequence:
+  - data:
+      entity_id: light.tunable_lights
+      color_temp: '{{ state_attr(''light.library_light'',''color_temp'') }}'
+      transition: 1
+    action: light.turn_on
+  - data:
+      entity_id: input_number.global_color_temperature
+      value: '{{ (1000000 / state_attr(''light.library_light'',''color_temp'') | float)
+        | int }}
+
+        '
+    action: input_number.set_value
+  mode: single

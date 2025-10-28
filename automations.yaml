@@ -1,0 +1,481 @@
+- id: garage_entry_foyer_unlock_light
+  alias: Garage Entry – Foyer Unlock + Light
+  description: Unlock foyer door and turn on foyer light when garage door opens, but
+    only if Heidi or T.J. is home.
+  triggers:
+  - entity_id: cover.turtle_garage_door
+    to: open
+    trigger: state
+  conditions:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: person.t_j_lavanway
+      state: home
+    - condition: state
+      entity_id: person.heidi
+      state: home
+  actions:
+  - target:
+      entity_id: lock.garage_lock
+    action: lock.unlock
+  - target:
+      entity_id: switch.foyer_light
+    action: switch.turn_on
+  mode: single
+- id: '1746823809988'
+  alias: Lock Foyer Garage Door When Garage Closes
+  description: Locks the door from the garage to the foyer 3 minutes after the garage
+    door closes.
+  triggers:
+  - entity_id:
+    - cover.smart_garage_door_2308154592588461070148e1e9d680d5_garage_1
+    to: closed
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    trigger: state
+  conditions: []
+  actions:
+  - target:
+      entity_id: lock.garage_lock
+    action: lock.lock
+    data: {}
+  mode: single
+- id: '1746851039184'
+  alias: Lanai Slider Opens – Fountain + Lights On for 1 Hour
+  description: 'Turns on the lanai fountain and lights for 1 hour when either lanai
+    slider opens between 15 minutes before sunset and 15 minutes after sunrise.
+
+    '
+  triggers:
+  - entity_id:
+    - binary_sensor.lanai_slider_door_3
+    - binary_sensor.fountain_slider_door_2
+    - binary_sensor.lanai_dining_slider
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: or
+    conditions:
+    - condition: sun
+      before: sunrise
+      before_offset: 00:15:00
+    - condition: sun
+      after: sunset
+      after_offset: -00:15:00
+  actions:
+  - target:
+      entity_id:
+      - switch.lanai_fountain
+      - switch.lanai_fountain_lights
+    action: switch.turn_on
+    data: {}
+  - delay:
+      hours: 1
+  - target:
+      entity_id:
+      - switch.lanai_fountain
+      - switch.lanai_fountain_lights
+    action: switch.turn_off
+    data: {}
+  mode: restart
+- id: '1746851904381'
+  alias: Lanai Slider Opens – Daytime Fountain Only
+  description: Turns on the lanai fountain for 1 hour when either lanai slider opens
+    between 15 minutes after sunrise and 15 minutes before sunset.
+  triggers:
+  - entity_id:
+    - binary_sensor.lanai_slider_door_3
+    - binary_sensor.fountain_slider_door_2
+    - binary_sensor.lanai_dining_slider
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: sun
+    after: sunrise
+    after_offset: 00:15:00
+    before: sunset
+    before_offset: -00:15:00
+  actions:
+  - target:
+      entity_id:
+      - switch.lanai_fountain
+    action: switch.turn_on
+    data: {}
+  - delay:
+      hours: 1
+  - target:
+      entity_id:
+      - switch.lanai_fountain
+    action: switch.turn_off
+    data: {}
+  mode: restart
+- id: '1746907992377'
+  alias: Kitchen Aurora – Dim Rotary
+  description: Adjust Kitchen Light brightness with Aurora rotary motion
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 6eefb26853a0f98db7a4dc5e56cd9381
+      type: repeat
+    trigger: event
+  actions:
+  - data:
+      direction: '{{ trigger.event.data.subtype }}'
+      steps: '{{ trigger.event.data.steps }}'
+    action: script.kitchen_aurora_dim_group
+  mode: restart
+- id: '1746908014001'
+  alias: Kitchen Aurora – Toggle Button
+  description: Toggle Kitchen Lights on Aurora button press
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 6eefb26853a0f98db7a4dc5e56cd9381
+      type: initial_press
+    trigger: event
+  actions:
+  - target:
+      entity_id: light.kitchen_lights
+    action: light.toggle
+  mode: single
+- id: frequent_location_update
+  alias: Frequent Location Update
+  description: Ensure frequent presence updates for T.J. and Heidi
+  triggers:
+  - minutes: /2
+    trigger: time_pattern
+  conditions: []
+  actions:
+  - target:
+      entity_id:
+      - device_tracker.t_j_s_iphone_16_pro
+      - device_tracker.heidis_iphone_15_pro_max
+    action: homeassistant.update_entity
+  mode: single
+- id: '1747158361574'
+  alias: Frequent Location Update
+  description: Force frequent updates to T.J. and Heidi’s presence
+  triggers:
+  - minutes: /2
+    trigger: time_pattern
+  conditions: []
+  actions:
+  - data: {}
+    target:
+      entity_id:
+      - device_tracker.t_j_s_iphone_16_pro
+      - device_tracker.heidis_iphone_15_pro_max
+    action: homeassistant.update_entity
+  mode: single
+- id: '1747158646652'
+  alias: Garage Entry Unlock – When Garage Opens & Someone Home
+  description: Unlock the foyer door when garage opens and T.J. or Heidi are home
+  triggers:
+  - entity_id: cover.smart_garage_door_2308154592588461070148e1e9d680d5_garage_1
+    to: open
+    trigger: state
+  conditions:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: device_tracker.t_j_s_iphone_16_pro
+      state: home
+    - condition: state
+      entity_id: device_tracker.heidis_iphone_15_pro_max
+      state: home
+  actions:
+  - target:
+      entity_id: lock.garage_lock
+    action: lock.unlock
+  mode: single
+- id: '1747224532733'
+  alias: Gate Opens
+  description: Prevents gate-triggered lights if Aurora button is active.
+  triggers:
+  - entity_id: binary_sensor.starway_gate
+    from: 'off'
+    to: 'on'
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.stairway_aurora_busy
+    state: 'off'
+  actions:
+  - action: script.stairway_wave_down_on_2
+  - delay:
+      seconds: 5
+  - action: script.stairway_wave_up_off
+  mode: single
+- id: '1747224638744'
+  alias: Gate Closes
+  description: Prevents gate-triggered lights if Aurora button is active.
+  triggers:
+  - entity_id: binary_sensor.starway_gate
+    from: 'on'
+    to: 'off'
+    trigger: state
+  conditions:
+  - condition: state
+    entity_id: input_boolean.stairway_aurora_busy
+    state: 'off'
+  actions:
+  - action: script.stairway_wave_down_2
+  mode: single
+- id: '1747254437094'
+  alias: Foyer Entry – Any Door Opens (Stateless Catch-All)
+  triggers:
+  - entity_id:
+    - binary_sensor.front_door_entry_door
+    - binary_sensor.garage_entry_door
+    trigger: state
+  conditions: []
+  actions:
+  - action: script.stairway_wave_up
+    data: {}
+  - delay:
+      minutes: 5
+  - action: script.stairway_wave_down_2
+  mode: restart
+- id: '1747328692106'
+  alias: Adaptive Lighting Feedback Brightness (Damped)
+  triggers:
+  - minutes: /2
+    trigger: time_pattern
+  actions:
+  - variables:
+      curr_lux: '{{ states(sensor_entity) | float(0) }}'
+      target_lux: '{{ states(target_lux_entity) | float(275) }}'
+      on_lights: '{% set lights = light_entities %} {{ lights | select(''is_state'',''on'')
+        | list }}
+
+        '
+      avg_brightness: '{% if on_lights | length > 0 %} {{ (on_lights | map(''state_attr'',
+        ''brightness'') | map(''float'', default=0) | list | sum) / (on_lights | length)
+        }} {% else %} 0 {% endif %}
+
+        '
+      factor: 0.4
+      brightness_pct: '{% set raw = avg_brightness + factor * (target_lux - curr_lux)
+        %} {{ [ (raw/2.55) | round(0), 100 ] | min | max(1) | int }}
+
+        '
+  - repeat:
+      for_each: '{{ light_entities }}'
+      sequence:
+      - condition: template
+        value_template: '{{ is_state(repeat.item, ''on'') }}'
+      - target:
+          entity_id: '{{ repeat.item }}'
+        data:
+          brightness_pct: '{{ brightness_pct }}'
+        action: light.turn_on
+  mode: single
+  variables:
+    sensor_entity: sensor.dining_lux
+    target_lux_entity: input_number.adaptive_lighting_target_lux
+    light_entities:
+    - light.buffet_light
+    - light.living_room_light
+    - light.t_j_s_bedlight
+    - light.stairway_landing_light
+    - light.master_bedroom_closet_light_3
+    - light.linen_closet_light_2
+    - light.heidi_s_bed_light
+    - light.hallway_guest_light_4
+    - light.kitchen_lights
+    - light.hallway_lights
+    - light.library_light
+    - light.stairway_lights
+- id: '1747847206173'
+  alias: Hallway Aurora – Toggle Wave Up/Down
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 5a81fa0455e5ec4973217020645f04c2
+      type: initial_press
+    trigger: event
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: state
+          entity_id: light.hallway_west
+          state: 'off'
+        - condition: state
+          entity_id: light.hallway_center
+          state: 'off'
+        - condition: state
+          entity_id: light.hallway_east_3
+          state: 'off'
+        - condition: state
+          entity_id: light.stairway_landing_light2
+          state: 'off'
+        - condition: state
+          entity_id: light.hallway_guest_light
+          state: 'off'
+      sequence:
+      - target:
+          entity_id: script.hallway_aurora_wave_up
+        action: script.turn_on
+    default:
+    - target:
+        entity_id: script.hallway_aurora_wave_down
+      action: script.turn_on
+  mode: single
+- id: '1747848107455'
+  alias: Hallway Aurora – Dim Rotary
+  description: Adjust Hallway + Stairway Light brightness with Aurora rotary motion
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 5a81fa0455e5ec4973217020645f04c2
+      type: repeat
+    trigger: event
+  actions:
+  - data:
+      direction: '{{ trigger.event.data.subtype }}'
+      steps: '{{ trigger.event.data.steps }}'
+    action: script.hallway_aurora_dim_group
+  mode: restart
+- id: '1748191696758'
+  alias: Stairway Aurora Button Press
+  description: ''
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 0efe4fc4488482e7ee6dc849724c82b7
+      type: initial_press
+    trigger: event
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: or
+        conditions:
+        - condition: state
+          entity_id: light.stairway_north
+          state: 'off'
+        - condition: state
+          entity_id: light.stairway_center
+          state: 'off'
+        - condition: state
+          entity_id: light.stairway_south
+          state: 'off'
+      sequence:
+      - action: script.stairway_wave_down_on_2
+        data: {}
+    default:
+    - action: script.stairway_wave_down_2
+      data: {}
+  mode: single
+- id: '1748193314291'
+  alias: Stairway Aurora – Dim Rotary
+  description: Adjust stairway light brightness with Aurora rotary dial.
+  triggers:
+  - event_type: hue_event
+    event_data:
+      device_id: 0efe4fc4488482e7ee6dc849724c82b7
+      type: repeat
+    trigger: event
+  actions:
+  - data:
+      direction: '{{ trigger.event.data.subtype }}'
+      steps: '{{ trigger.event.data.steps }}'
+    action: script.stairway_aurora_dim_group
+  mode: restart
+- id: '1750281252946'
+  alias: Patti Alert
+  description: ''
+  triggers:
+  - type: opened
+    device_id: 86e2af626e867512a3eac737b6bba9dd
+    entity_id: 2da48fbc445bf5680a2a8632fc810e5e
+    domain: binary_sensor
+    trigger: device
+  conditions: []
+  actions:
+  - action: notify.mobile_app_t_j_s_ipad_pro
+    metadata: {}
+    data:
+      message: Patti Requires Assistance
+      title: Assistance Is Needed in the Guest Room
+  - action: notify.mobile_app_t_j_s_mbp_m4
+    metadata: {}
+    data:
+      message: Patti Requires Assistance
+      title: Assistance Is Needed in the Guest Room
+  - action: notify.mobile_app_heidis_iphone_15_pro_max
+    metadata: {}
+    data:
+      title: Assistance Is Needed in the Guest Room
+      message: Patti Requires Assistance
+  - action: notify.mobile_app_t_j_s_iphone_16_pro
+    metadata: {}
+    data:
+      message: Patti Requires Assistance
+      title: Assistance Is Needed in the Guest Room
+  mode: single
+# …all your existing automations above…
+
+
+
+- id: global_color_temp_adjust
+  alias: "Global Color Temp Adjust"
+  description: >
+    When the slider moves, wait a brief moment for it to settle,
+    then set color_temp on all tunable lights—preserving brightness.
+  trigger:
+    - platform: state
+      entity_id: input_number.global_color_temperature
+      # only fire once the slider sits still for 0.5s
+      for: "00:00:00.5"
+  action:
+    - service: light.turn_on
+      data:
+        entity_id: light.tunable_lights
+        # Kelvin→mired conversion
+        color_temp: >
+          {{ (1000000 / (states('input_number.global_color_temperature') | float)) | int }}
+        transition: 1
+  # “restart” mode will cancel any in‐flight run and only execute the latest
+  mode: restart
+
+- id: sync_global_color_temp_on_start
+  alias: "Sync Global Color Temp on Startup"
+  description: >
+    At HA startup, set the slider to the current color_temp
+    of the Adaptive Lighting–controlled group.
+  trigger:
+    - platform: homeassistant
+      event: start
+  action:
+    - service: input_number.set_value
+      data:
+        entity_id: input_number.global_color_temperature
+        value: >
+          {{ state_attr('light.tunable_lights', 'color_temp') }}
+  mode: single
+  
+- id: sync_slider_on_al_change
+  alias: "Sync Global Color Temp Slider on AL Change"
+  description: >
+    When Adaptive Lighting updates one of the tunable lights’
+    color_temp, convert that from mireds back into Kelvins and
+    update the slider so it always matches AL.
+  trigger:
+    - platform: state
+      entity_id: light.library_light
+      attribute: color_temp
+  action:
+    - service: input_number.set_value
+      data:
+        entity_id: input_number.global_color_temperature
+        # Convert the new mired-based color_temp back to Kelvin:
+        value: >
+          {{ (1000000 / trigger.to_state.attributes.color_temp) | int }}
+  mode: queued
